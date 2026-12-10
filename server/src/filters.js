@@ -157,20 +157,12 @@ function nameFromLinkedinUrl(url) {
 
 
 const TITLE_RULES = [
-  { re: /\binfluencers?\b/i, score: 100 },
-  { re: /\bkol\b/i, score: 95 },
-  { re: /\bcreators?\b/i, score: 92 },
-  { re: /\bpartnerships?\b/i, score: 88 },
-  { re: /\bsocial media\b/i, score: 70 },
-  { re: /\bbrand (?:marketing|partnerships?|collab)/i, score: 62 },
-  { re: /\bsponsorship\b/i, score: 60 },
-  { re: /\baffiliates?\b/i, score: 52 },
-  { re: /\bpublic relations\b|\bpr\b/i, score: 48 },
-  { re: /\btalent\b/i, score: 45 },
-  { re: /\bcommunity\b/i, score: 40 },
-  { re: /\bmarketing\b/i, score: 38 },
-  { re: /\bcommunications?\b/i, score: 34 },
-  { re: /\bbrand\b/i, score: 30 }
+  { re: /\bceo\b|chief executive/i, score: 100 },
+  { re: /\bfounder\b|co-?founder/i, score: 95 },
+  { re: /\binfluencers?\b|influencer marketing/i, score: 90 },
+  { re: /\bpartnerships?\b/i, score: 85 },
+  { re: /\bpublic relations\b|\bpr\b/i, score: 80 },
+  { re: /\bmarketing\b/i, score: 75 }
 ];
 
 const SENIORITY_BONUS = [
@@ -190,7 +182,7 @@ const NEGATIVE_RULES = [
   { re: /\bfinance\b|\blegal\b|\baccountant\b/i, score: -40 }
 ];
 
-const RELEVANT_TITLE_RE = /\b(influencers?|creators?|partnerships?|partners?|sponsorships?|sponsors?|social media|marketing|brand|talent|community|affiliates?|public relations|pr|communications?)\b/i;
+const RELEVANT_TITLE_RE = /\b(ceo|chief executive|founder|co-?founder|influencers?|influencer marketing|partnerships?|public relations|pr|marketing)\b/i;
 
 /** Scores how likely a job title is to own influencer/creator partnerships. */
 function titleScore(title) {

@@ -146,19 +146,17 @@ test('happy path returns the four fields the frontend needs', async () => {
   assert.equal(apollo.calls.enrich[0].id, 'p1');
 });
 
-test('generic role mailboxes are marked as fallback, not as a contact', async () => {
+test('generic role mailboxes are rejected, not returned as contacts', async () => {
   const apollo = makeApollo({ people: [INFLUENCER], person: JANE });
   const hunter = makeHunter({ find: { email: 'press@brand.com', score: 88 } });
   const finder = makeFinder({ apollo, hunter });
 
   const result = await finder.findContact({ apiKey: 'user-key', domain: 'brand.com', brand: 'Brand' });
 
-  assert.equal(result.is_fallback, true);
   assert.equal(result.found, false);
-  assert.equal(result.reason, REASONS.GENERIC_EMAIL);
-  assert.equal(result.email, 'press@brand.com');
-  assert.equal(result.email_status, 'valid');
-  assert.match(result.message, /fallback/i);
+  assert.equal(result.reason, REASONS.NO_EMAIL_FOUND);
+  assert.equal(result.email, null);
+  assert.match(result.message, /no verified decision-maker contact/i);
 });
 
 test('no matching person is reported without touching Hunter', async () => {
@@ -491,7 +489,7 @@ test('Hunter domain search drops off-domain addresses without verifying them', a
   assert.deepEqual(result.meta.rejected[0], { email: 'jane@gmail.com', reason: 'off_domain' });
 });
 
-test('a verified role mailbox from Hunter domain search is a fallback', async () => {
+test('a verified role mailbox from Hunter domain search is rejected, not a contact', async () => {
   const apollo = {
     async searchPeople() {
       throw new AppError('Apollo down', { status: 502, code: 'APOLLO_503' });
@@ -506,10 +504,9 @@ test('a verified role mailbox from Hunter domain search is a fallback', async ()
 
   const result = await finder.findContact({ apiKey: 'user-key', domain: 'brand.com', brand: 'Brand' });
 
-  assert.equal(result.is_fallback, true);
   assert.equal(result.found, false);
-  assert.equal(result.reason, REASONS.GENERIC_EMAIL);
-  assert.equal(result.email, 'press@brand.com');
+  assert.equal(result.reason, REASONS.NO_EMAIL_FOUND);
+  assert.equal(result.email, null);
 });
 
 test('a valid Apollo result never spends Hunter domain search credits', async () => {
@@ -562,7 +559,9 @@ test('without browser text the backend reads the site for Gemini', async () => {
 
   const result = await finder.findContact({ apiKey: 'user-key', domain: 'brand.com', brand: 'Brand' });
 
-  assert.equal(result.email, 'hello@brand.com');
+  // hello@brand.com is a generic role mailbox, not a person - rejected
+  assert.equal(result.email, null);
+  assert.equal(result.found, false);
   assert.equal(gemini.calls.findEmails[0].text, pageText);
 });
 
@@ -584,7 +583,7 @@ test('a Gemini failure falls back to the normal Hunter flow', async () => {
   assert.equal(result.meta.strategy, 'apollo+hunter');
 });
 
-test('a role mailbox from Gemini is only used when everything else failed', async () => {
+test('a role mailbox from Gemini is rejected when provider finds nothing', async () => {
   const apollo = makeApollo({ people: [] });
   const hunter = makeHunter({ domainSearch: { emails: [] } });
   const gemini = makeGemini({ findEmails: { emails: ['press@brand.com'] } });
@@ -597,11 +596,9 @@ test('a role mailbox from Gemini is only used when everything else failed', asyn
     pageText: 'Press enquiries go to press [at] brand [dot] com, influencer requests too.'
   });
 
-  assert.equal(result.is_fallback, true);
   assert.equal(result.found, false);
-  assert.equal(result.email, 'press@brand.com');
-  assert.equal(result.email_source, 'gemini');
-  assert.equal(result.reason, REASONS.GENERIC_EMAIL);
+  assert.equal(result.email, null);
+  assert.equal(result.reason, REASONS.NO_PERSON_FOUND);
 });
 
 
@@ -936,7 +933,7 @@ test('prospeo unverified addresses are reported, not returned as contacts', asyn
   assert.equal(result.email_status, 'unknown');
 });
 
-test('prospeo role mailboxes become a fallback, not a contact', async () => {
+test('prospeo role mailboxes are rejected, not returned as contacts', async () => {
   const prospeo = makeProspeo({
     search: [prospeoPerson()],
     enrich: prospeoPerson({ email: 'press@brand.com', emailStatus: 'valid' })
@@ -950,9 +947,8 @@ test('prospeo role mailboxes become a fallback, not a contact', async () => {
   });
 
   assert.equal(result.found, false);
-  assert.equal(result.is_fallback, true);
-  assert.equal(result.reason, REASONS.GENERIC_EMAIL);
-  assert.equal(result.email, 'press@brand.com');
+  assert.equal(result.email, null);
+  assert.equal(result.reason, REASONS.NO_EMAIL_FOUND);
 });
 
 

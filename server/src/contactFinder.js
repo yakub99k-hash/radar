@@ -103,10 +103,12 @@ function createContactFinder(deps = {}) {
   const options = deps.options || {};
 
   const titles = options.titles || [
-    'Influencer Marketing',
+    'CEO',
+    'Founder',
+    'Marketing',
+    'PR',
     'Partnerships',
-    'Creator Relations',
-    'Social Media Manager'
+    'Influencer'
   ];
   const acceptStatuses = options.acceptStatuses || ['valid', 'deliverable'];
   const allowAcceptAll = Boolean(options.allowAcceptAll);
@@ -299,7 +301,6 @@ function createContactFinder(deps = {}) {
     // Shortlist the best titles, then only enrich the top few (each match = 1 credit).
     const shortlist = ranked.slice(0, maxCandidates);
     console.log(`[CONTACT FINDER] Apollo shortlist domain="${domain}" shortlist=${JSON.stringify(shortlist.map(c => ({id: c.id, title: c.title, score: c.score, hasEmail: c.hasEmail})))}`);
-    let fallback = null;
     let unverified = null;
 
     for (const candidate of shortlist.slice(0, maxEnriched)) {
@@ -376,16 +377,7 @@ function createContactFinder(deps = {}) {
         }
 
         if (generic.generic) {
-          // Rejected as a person, kept as a fallback address.
-          if (!fallback) {
-            fallback = {
-              contact_name: fullName || null,
-              title,
-              email: match.email,
-              email_status: status,
-              linkedin_url: linkedinUrl
-            };
-          }
+          // Generic role mailboxes are never returned as contacts.
           rejected.push({ email: match.email, reason: 'generic' });
           continue;
         }
@@ -419,22 +411,6 @@ function createContactFinder(deps = {}) {
       elapsed_ms: now() - startedAt
     };
 
-    if (fallback) {
-      console.log(`[CONTACT FINDER] Apollo fallback domain="${domain}" email="${fallback.email}" is_fallback=true`);
-      return buildResult({
-        contact_name: fallback.contact_name,
-        title: fallback.title,
-        email: fallback.email,
-        email_status: fallback.email_status,
-        linkedin_url: fallback.linkedin_url,
-        is_fallback: true,
-        found: false,
-        reason: REASONS.GENERIC_EMAIL,
-        message: `Only the generic mailbox ${fallback.email} was found, so it is marked as a fallback.`,
-        meta
-      });
-    }
-
     if (unverified) {
       console.log(`[CONTACT FINDER] Apollo unverified domain="${domain}" email="${unverified.email}" status="${unverified.status}"`);
       return buildResult({
@@ -448,7 +424,7 @@ function createContactFinder(deps = {}) {
     console.log(`[CONTACT FINDER] Apollo NO_EMAIL_FOUND domain="${domain}"`);
     return buildResult({
       reason: REASONS.NO_EMAIL_FOUND,
-      message: `Apollo found contacts at ${domain} but Hunter could not find a verified email for them.`,
+      message: `No verified decision-maker contact found at ${domain}.`,
       meta
     });
   }
@@ -567,7 +543,6 @@ function createContactFinder(deps = {}) {
       elapsed_ms: now() - startedAt
     });
 
-    let unverified = null;
     let paidVerifications = 0;
     const shortlist = [...preferred, ...others].slice(0, Math.max(maxCandidates, maxEmailsToVerify));
     console.log(`[CONTACT FINDER] Hunter shortlist domain="${domain}" shortlist=${JSON.stringify(shortlist.map(e => ({email: e.email, position: e.position, score: e.score})))}`);
@@ -644,49 +619,6 @@ function createContactFinder(deps = {}) {
           entry.position ? ` (${entry.position})` : ''
         } found via Hunter domain search.`,
         meta: { ...meta(), hunter_score: entry.confidence }
-      });
-    }
-
-    // No named contact: a verified role mailbox still beats "nothing found".
-    for (const entry of mailboxes.slice(0, 1)) {
-      let verification = verificationFromDomainSearch(entry);
-      if (!verification) {
-        try {
-          verification = await client.verifyEmail(entry.email);
-        } catch (err) {
-          if (err instanceof AppError && err.code === 'HUNTER_KEY_MISSING') throw err;
-          if (isCreditLimitError(err)) return creditLimitResult(meta());
-          if (logger) logger.warn('hunter verifier failed', { email: entry.email, error: err.message });
-          rejected.push({ email: entry.email, reason: 'verifier_error' });
-          continue;
-        }
-      }
-      const status = emailStatusLabel(verification);
-      if (!isAcceptedVerification(verification, verificationOptions())) {
-        rejected.push({ email: entry.email, reason: `verification_${status}` });
-        continue;
-      }
-      console.log(`[CONTACT FINDER] Hunter verified mailbox domain="${domain}" email="${entry.email}" status="${status}" is_fallback=true`);
-      return buildResult({
-        title: entry.position || null,
-        email: entry.email,
-        email_status: status,
-        linkedin_url: entry.linkedinUrl || null,
-        is_fallback: true,
-        found: false,
-        reason: REASONS.GENERIC_EMAIL,
-        message: `Only the generic mailbox ${entry.email} was found at ${domain}, so it is marked as a fallback.`,
-        meta: meta()
-      });
-    }
-
-    if (unverified) {
-      console.log(`[CONTACT FINDER] Hunter unverified domain="${domain}" email="${unverified.email}" status="${unverified.status}"`);
-      return buildResult({
-        reason: REASONS.EMAIL_UNVERIFIED,
-        email_status: unverified.status,
-        message: `Hunter found ${unverified.email} at ${domain} but could not verify it (status: ${unverified.status}).`,
-        meta: meta()
       });
     }
 
@@ -807,7 +739,6 @@ function createContactFinder(deps = {}) {
     }
 
     let unverified = null;
-    let fallback = null;
     let paid = 0;
 
     for (const person of ordered) {
@@ -887,16 +818,7 @@ function createContactFinder(deps = {}) {
       }
 
       if (analyzeEmail(enriched.email).generic) {
-        // Rejected as a person, kept as a fallback address.
-        if (!fallback) {
-          fallback = {
-            contact_name: fullName || null,
-            title,
-            email: enriched.email,
-            email_status: status,
-            linkedin_url: linkedinUrl
-          };
-        }
+        // Generic role mailboxes are never returned as contacts.
         rejected.push({ email: enriched.email, reason: 'generic' });
         continue;
       }
@@ -919,28 +841,12 @@ function createContactFinder(deps = {}) {
       });
     }
 
-    if (fallback) {
-      console.log(`[CONTACT FINDER] Prospeo fallback domain="${domain}" email="${fallback.email}" is_fallback=true`);
-      return buildResult({
-        contact_name: fallback.contact_name,
-        title: fallback.title,
-        email: fallback.email,
-        email_status: fallback.email_status,
-        linkedin_url: fallback.linkedin_url,
-        is_fallback: true,
-        found: false,
-        reason: REASONS.GENERIC_EMAIL,
-        message: `Only the generic mailbox ${fallback.email} was found at ${domain}, so it is marked as a fallback.`,
-        meta: meta()
-      });
-    }
-
     if (unverified) {
       console.log(`[CONTACT FINDER] Prospeo unverified domain="${domain}" email="${unverified.email}" status="${unverified.status}"`);
       return buildResult({
         reason: REASONS.EMAIL_UNVERIFIED,
         email_status: unverified.status,
-        message: `Prospeo found ${unverified.email} at ${domain} but could not verify it (status: ${unverified.status}).`,
+        message: `An email was found for a contact but could not verify it (status: ${unverified.status}).`,
         meta: meta()
       });
     }
@@ -948,7 +854,7 @@ function createContactFinder(deps = {}) {
     console.log(`[CONTACT FINDER] Prospeo NO_EMAIL_FOUND domain="${domain}" people_total=${people.length}`);
     return buildResult({
       reason: REASONS.NO_EMAIL_FOUND,
-      message: `Prospeo listed ${people.length} person(s) at ${domain}, but none has a verified influencer or partnership email.`,
+      message: `No verified decision-maker contact found at ${domain}.`,
       meta: meta()
     });
   }
@@ -1128,25 +1034,8 @@ function createContactFinder(deps = {}) {
 
     // If the brand's own site only lists a generic role mailbox (info@,
     // NOTE: We do NOT skip the provider search here even when only a generic
-    // mailbox is on the site. The provider (Hunter/Prospeo) may still find a
-    // real person's email. We fall back to the generic mailbox below only if
-    // the provider finds nothing.
-
     const result = await runStrategies(domain, brand, clients, startedAt);
     console.log(`[CONTACT FINDER] runStrategies result domain="${domain}" found=${result.found} email="${result.email || ''}" reason="${result.reason || ''}" email_status="${result.email_status || ''}" is_fallback=${result.is_fallback}`);
-    if (fromText.generic.length && !result.found && !result.is_fallback) {
-      const email = fromText.generic[0];
-      return buildResult({
-        email,
-        email_status: 'unverified',
-        is_fallback: true,
-        found: false,
-        email_source: 'gemini',
-        reason: REASONS.GENERIC_EMAIL,
-        message: `Only the generic mailbox ${email} was found in the page text by Gemini.`,
-        meta: { ...result.meta, gemini_fallback: true }
-      });
-    }
     return result;
   }
 

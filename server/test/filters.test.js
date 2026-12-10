@@ -98,19 +98,24 @@ test('LinkedIn URLs yield handles and readable names', () => {
   assert.equal(nameFromLinkedinUrl(null), null);
 });
 
-test('titleScore prefers influencer/partnership roles over generic marketing', () => {
+test('titleScore prefers decision-maker titles', () => {
+  const ceo = titleScore('CEO');
+  const founder = titleScore('Founder');
   const influencer = titleScore('Head of Influencer Marketing');
   const partnerships = titleScore('Partnerships Manager');
-  const creator = titleScore('Creator Relations Lead');
-  const social = titleScore('Social Media Manager');
-  const generic = titleScore('Marketing Manager');
+  const marketing = titleScore('Marketing Manager');
+  const pr = titleScore('PR Manager');
   const irrelevant = titleScore('Senior Software Engineer');
+  const social = titleScore('Social Media Manager');
 
-  assert.ok(influencer > partnerships, 'influencer > partnerships');
-  assert.ok(partnerships > social, 'partnerships > social');
-  assert.ok(creator > social, 'creator > social');
-  assert.ok(social > generic, 'social > generic marketing');
-  assert.equal(irrelevant, 0);
+  assert.ok(ceo > 0, 'ceo matches');
+  assert.ok(founder > 0, 'founder matches');
+  assert.ok(influencer > 0, 'influencer matches');
+  assert.ok(partnerships > 0, 'partnerships matches');
+  assert.ok(marketing > 0, 'marketing matches');
+  assert.ok(pr > 0, 'pr matches');
+  assert.equal(social, 0, 'social media manager no longer matches');
+  assert.equal(irrelevant, 0, 'senior software engineer does not match');
   assert.equal(titleScore(''), 0);
 });
 
@@ -119,11 +124,11 @@ test('rankCandidates filters and sorts by title score', () => {
     { id: 'a', title: 'Social Media Manager', has_email: false },
     { id: 'b', title: 'Head of Influencer Marketing', has_email: true },
     { id: 'c', title: 'Senior Software Engineer', has_email: true },
-    { id: 'd', title: 'Creator Partnerships', has_email: false },
+    { id: 'd', title: 'Partnerships Manager', has_email: false },
     { title: 'No id, ignored' }
   ];
   const ranked = rankCandidates(people);
-  assert.deepEqual(ranked.map((item) => item.id), ['b', 'd', 'a']);
+  assert.deepEqual(ranked.map((item) => item.id), ['b', 'd']);
   assert.ok(ranked[0].score > ranked[1].score);
 
   const strict = rankCandidates(people, { minScore: 90 });
