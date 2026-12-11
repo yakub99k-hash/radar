@@ -53,7 +53,7 @@ td input{min-width:200px;font-family:ui-monospace,monospace;font-size:.78rem}td 
 .note{color:var(--mu);font-size:.78rem;margin-top:18px}
 .auth{max-width:420px;margin:8vh auto;padding:0 16px}.auth .card{padding:24px}.auth h2{font-size:1.2rem;margin-bottom:6px}
 .auth .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.auth .link{background:none;border:0;color:var(--mu);text-decoration:underline;cursor:pointer;font:inherit;font-size:.82rem;padding:6px 0}
-#amsg{margin:12px 0 0;font-size:.86rem;color:var(--warn);min-height:1.2em}.user{display:flex;gap:10px;align-items:center;justify-content:flex-end;color:var(--mu);font-size:.8rem;margin-bottom:10px}
+#amsg{margin:12px 0 0;font-size:.86rem;color:var(--bad);min-height:1.2em;padding:10px;border-radius:8px;background:rgba(252,165,165,.15);border:1px solid var(--bad)}.user{display:flex;gap:10px;align-items:center;justify-content:flex-end;color:var(--mu);font-size:.8rem;margin-bottom:10px}
 @media(max-width:640px){.stats{grid-template-columns:1fr}.cand{grid-template-columns:24px 1fr}.cand div:last-child{grid-column:2}}
 .brand{display:flex;align-items:center;gap:12px}.brand .lg{width:44px;height:44px;border-radius:12px;flex:none}.brand h1{margin:0}
 
@@ -496,8 +496,8 @@ function authInit(){
   if(!FIREBASE_CONFIG.apiKey||!window.firebase){lock();$("aform").hidden=true;amsg("Accounts are not set up yet. The owner must add the Firebase settings to this file.");return}
   firebase.initializeApp(FIREBASE_CONFIG);var auth=firebase.auth();
   auth.onAuthStateChanged(function(u){
-    amsg("");
     if(!u){KEY="yqr:v1";S={rows:[],known:""};$("aform").hidden=false;$("verify").hidden=true;lock();return}
+    amsg("");
     if(!u.emailVerified){$("aform").hidden=true;$("verify").hidden=false;$("vmail").textContent=u.email;lock();return}
     KEY="yqr:v2:"+u.uid;S={rows:[],known:""};load();$("who").textContent=u.email;$("auth").hidden=true;$("appMain").hidden=false;draw()
   });
