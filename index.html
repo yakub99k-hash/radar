@@ -487,14 +487,21 @@ $("expSel").onclick=function(){
 };
 /* ---------- ACCOUNTS (Firebase Authentication) ---------- */
 /* PASTE YOUR FIREBASE SETTINGS HERE (see the setup steps). Leave the quotes. */
-var FIREBASE_CONFIG={apiKey:"AIzaSyD6KOk-i1Ke6t2-gQkAHIAZj9xP6lax-ZA",authDomain:"yaqubu-radar.firebaseapp.com",projectId:"yaqubu-radar",storageBucket:"yaqubu-radar.firebasestorage.app",messagingSenderId:"1039339020920",appId:"1:1039339020920:web:fc7b7376f92c62ad31838d"};
+const firebaseConfig = {
+  apiKey: "AIzaSyD6KOk-i1Ke6t2-gQkAHIAZj9xP6lax-ZA",
+  authDomain: "yaqubu-radar.firebaseapp.com",
+  projectId: "yaqubu-radar",
+  storageBucket: "yaqubu-radar.firebasestorage.app",
+  messagingSenderId: "1039339020920",
+  appId: "1:1039339020920:web:fc7b7376f92c62ad31838d"
+};
 
 function amsg(t){$("amsg").textContent=t||""}
 function nice(e){var c=e&&e.code,m={"auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/email-already-in-use":"That email already has an account. Try Sign in.","auth/weak-password":"Use a password with at least 6 characters.","auth/invalid-email":"That email address does not look right.","auth/too-many-requests":"Too many tries. Wait a few minutes and try again.","auth/network-request-failed":"No internet connection.","auth/operation-not-supported-in-this-environment":"Open this page from a website address (https), not from a file on your computer.","auth/unauthorized-domain":"This website address is not allowed yet. The owner must add it in Firebase."};return m[c]||"Something went wrong ("+(c||"unknown")+")."}
 function lock(){$("auth").hidden=false;$("appMain").hidden=true}
 function authInit(){
-  if(!FIREBASE_CONFIG.apiKey||!window.firebase){lock();$("aform").hidden=true;amsg("Accounts are not set up yet. The owner must add the Firebase settings to this file.");return}
-  firebase.initializeApp(FIREBASE_CONFIG);var auth=firebase.auth();
+  if(!firebaseConfig.apiKey||!window.firebase){lock();$("aform").hidden=true;amsg("Accounts are not set up yet. The owner must add the Firebase settings to this file.");return}
+  firebase.initializeApp(firebaseConfig);var auth=firebase.auth();
   auth.onAuthStateChanged(function(u){
     if(!u){KEY="yqr:v1";S={rows:[],known:""};$("aform").hidden=false;$("verify").hidden=true;lock();return}
     amsg("");
