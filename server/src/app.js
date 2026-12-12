@@ -53,6 +53,7 @@ function createApp(deps = {}) {
   const logger = deps.logger || { info() {}, warn() {}, error() {} };
   const pipeline = deps.pipeline;
   const authMiddleware = deps.authMiddleware || ((req, res, next) => next());
+  const firestore = deps.firestore || null;
   const version = deps.version || '1.0.0';
 
   if (!pipeline || typeof pipeline.findContact !== 'function') {
@@ -91,6 +92,7 @@ function createApp(deps = {}) {
     apollo: Boolean(config.pipeline && config.pipeline.useApollo && config.apollo && config.apollo.apiKey),
     gemini: Boolean(config.gemini && config.gemini.apiKey),
     auth: Boolean(config.auth && config.auth.requireAuth),
+    firestore: Boolean(config.firestore && config.firestore.serviceAccount),
     uptime_s: Math.round(process.uptime())
   };
 
@@ -173,6 +175,162 @@ function createApp(deps = {}) {
 
   app.get('/api/brand-contact', authMiddleware, contactHandler);
   app.post('/api/brand-contact', authMiddleware, contactHandler);
+
+  // ---------- Brand / Client CRUD (Firestore, per-user) ----------
+  function requireFirestore() {
+    if (!firestore || !firestore.configured) {
+      throw new AppError('Firestore is not configured on the server.', {
+        status: 503,
+        code: 'FIRESTORE_NOT_CONFIGURED',
+      });
+    }
+  }
+
+  async function brandListHandler(req, res, next) {
+    try {
+      requireFirestore();
+      const userId = req.user.uid;
+      const { status, tier } = req.query;
+      const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
+      const offset = Math.max(Number(req.query.offset) || 0, 0);
+      const items = await firestore.listBrands(userId, { status, tier, limit, offset });
+      res.json({ items, total: items.length });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function brandGetHandler(req, res, next) {
+    try {
+      requireFirestore();
+      const userId = req.user.uid;
+      const item = await firestore.getBrand(userId, req.params.id);
+      if (!item) {
+        throw new AppError('Brand not found.', { status: 404, code: 'BRAND_NOT_FOUND' });
+      }
+      res.json(item);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function brandCreateHandler(req, res, next) {
+    try {
+      requireFirestore();
+      const userId = req.user.uid;
+      const item = await firestore.createBrand(userId, req.body || {});
+      res.status(201).json(item);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function brandUpdateHandler(req, res, next) {
+    try {
+      requireFirestore();
+      const userId = req.user.uid;
+      const item = await firestore.updateBrand(userId, req.params.id, req.body || {});
+      if (!item) {
+        throw new AppError('Brand not found.', { status: 404, code: 'BRAND_NOT_FOUND' });
+      }
+      res.json(item);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function brandDeleteHandler(req, res, next) {
+    try {
+      requireFirestore();
+      const userId = req.user.uid;
+      const ok = await firestore.deleteBrand(userId, req.params.id);
+      if (!ok) {
+        throw new AppError('Brand not found.', { status: 404, code: 'BRAND_NOT_FOUND' });
+      }
+      res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function creatorListHandler(req, res, next) {
+    try {
+      requireFirestore();
+      const userId = req.user.uid;
+      const { status, niche } = req.query;
+      const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
+      const offset = Math.max(Number(req.query.offset) || 0, 0);
+      const items = await firestore.listCreators(userId, { status, niche, limit, offset });
+      res.json({ items, total: items.length });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function creatorGetHandler(req, res, next) {
+    try {
+      requireFirestore();
+      const userId = req.user.uid;
+      const item = await firestore.getCreator(userId, req.params.id);
+      if (!item) {
+        throw new AppError('Creator not found.', { status: 404, code: 'CREATOR_NOT_FOUND' });
+      }
+      res.json(item);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function creatorCreateHandler(req, res, next) {
+    try {
+      requireFirestore();
+      const userId = req.user.uid;
+      const item = await firestore.createCreator(userId, req.body || {});
+      res.status(201).json(item);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function creatorUpdateHandler(req, res, next) {
+    try {
+      requireFirestore();
+      const userId = req.user.uid;
+      const item = await firestore.updateCreator(userId, req.params.id, req.body || {});
+      if (!item) {
+        throw new AppError('Creator not found.', { status: 404, code: 'CREATOR_NOT_FOUND' });
+      }
+      res.json(item);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async function creatorDeleteHandler(req, res, next) {
+    try {
+      requireFirestore();
+      const userId = req.user.uid;
+      const ok = await firestore.deleteCreator(userId, req.params.id);
+      if (!ok) {
+        throw new AppError('Creator not found.', { status: 404, code: 'CREATOR_NOT_FOUND' });
+      }
+      res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  app.get('/api/brands', authMiddleware, brandListHandler);
+  app.post('/api/brands', authMiddleware, brandCreateHandler);
+  app.get('/api/brands/:id', authMiddleware, brandGetHandler);
+  app.patch('/api/brands/:id', authMiddleware, brandUpdateHandler);
+  app.delete('/api/brands/:id', authMiddleware, brandDeleteHandler);
+
+  app.get('/api/creators', authMiddleware, creatorListHandler);
+  app.post('/api/creators', authMiddleware, creatorCreateHandler);
+  app.get('/api/creators/:id', authMiddleware, creatorGetHandler);
+  app.patch('/api/creators/:id', authMiddleware, creatorUpdateHandler);
+  app.delete('/api/creators/:id', authMiddleware, creatorDeleteHandler);
 
   app.use((req, res, next) => {
     next(new AppError('Not found.', { status: 404, code: 'NOT_FOUND' }));

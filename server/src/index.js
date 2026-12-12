@@ -12,6 +12,7 @@ const { createTtlCache } = require('./cache');
 const { createSemaphore } = require('./semaphore');
 const { createAuthMiddleware } = require('./auth');
 const { createApp } = require('./app');
+const { createFirestoreService } = require('./firestore');
 
 function buildServices(config, logger, options = {}) {
   const fetchImpl = options.fetchImpl;
@@ -124,7 +125,15 @@ function buildServices(config, logger, options = {}) {
     cache: createTtlCache({ ttlMs: 120000, maxEntries: 1000 })
   });
 
-  return { apollo, hunterFor, prospeoFor, finder, pipeline, authMiddleware };
+  // Firestore persistence for brands/creators. The service account is provided
+  // via the FIREBASE_SERVICE_ACCOUNT env var (Render dashboard, never committed).
+  // When absent, Firestore routes return 503 and the scanner keeps working.
+  const firestore = createFirestoreService({
+    serviceAccount: config.firestore && config.firestore.serviceAccount,
+    logger
+  });
+
+  return { apollo, hunterFor, prospeoFor, finder, pipeline, authMiddleware, firestore };
 }
 
 function main() {
@@ -149,7 +158,7 @@ function main() {
   logger.info('contact lookups run on the visitor\'s own Hunter or Prospeo key');
 
   const services = buildServices(config, logger);
-  const app = createApp({ config, logger, pipeline: services.pipeline, authMiddleware: services.authMiddleware });
+  const app = createApp({ config, logger, pipeline: services.pipeline, authMiddleware: services.authMiddleware, firestore: services.firestore });
 
   const server = app.listen(config.port, () => {
     logger.info('radar contact finder listening', {

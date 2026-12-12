@@ -128,7 +128,17 @@ function buildConfig(env = process.env) {
       retries: Math.min(Math.max(toInt(env.HTTP_RETRIES, 2), 0), 5)
     },
 
-    logLevel: String(env.LOG_LEVEL || 'info')
+    logLevel: String(env.LOG_LEVEL || 'info'),
+
+    firestore: {
+      serviceAccount: (() => {
+        try {
+          return env.FIREBASE_SERVICE_ACCOUNT ? JSON.parse(String(env.FIREBASE_SERVICE_ACCOUNT).trim()) : null;
+        } catch (err) {
+          return null;
+        }
+      })()
+    }
   };
 }
 
@@ -141,6 +151,7 @@ function configSummary(config) {
     apollo: config.pipeline && config.pipeline.useApollo ? Boolean(config.apollo.apiKey) : false,
     gemini: Boolean(config.gemini && config.gemini.apiKey),
     auth: config.auth.requireAuth ? Boolean(config.auth.firebaseWebApiKey) : false,
+    firestore: Boolean(config.firestore && config.firestore.serviceAccount),
     providers: ['hunter', 'prospeo'],
     userKeysRequired: true
   };

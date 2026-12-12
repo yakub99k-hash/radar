@@ -98,7 +98,20 @@ td input{min-width:200px;font-family:ui-monospace,monospace;font-size:.78rem}td 
 .crm-empty{padding:48px 24px;text-align:center;color:var(--mu);border:1px dashed var(--ln);border-radius:16px;background:var(--card2)}
 .crm-empty .ic{width:40px;height:40px;border-radius:12px;background:var(--card);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:1.4rem;line-height:1}
 .crm-empty h3{margin:0 0 6px;font-size:1rem;color:var(--tx)}
-@media(max-width:700px){.crm-head{flex-direction:column;align-items:flex-start;gap:10px}.crm-actions{width:100%;justify-content:space-between;margin-left:0}.crm-toolbar{flex-direction:column;align-items:flex-start;gap:10px}}</style>
+@media(max-width:700px){.crm-head{flex-direction:column;align-items:flex-start;gap:10px}.crm-actions{width:100%;justify-content:space-between;margin-left:0}.crm-toolbar{flex-direction:column;align-items:flex-start;gap:10px}}
+
+/* ---- App navigation & views ---- */
+.app-nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 6px;border-bottom:1px solid var(--ln);padding-bottom:8px}
+.nav-link{padding:8px 14px;border:1px solid transparent;background:transparent;color:var(--mu);border-radius:8px;font-size:.85rem;text-decoration:none;cursor:pointer}
+.nav-link:hover{background:var(--card2);color:var(--tx)}
+.nav-link.nav-active{background:var(--pr);color:var(--on)}
+.nav-link.nav-disabled{opacity:.5;cursor:not-allowed}
+.app-view{display:none}
+.app-view.view-active{display:block}
+
+/* ---- Brand / Creator form tweaks ---- */
+#brandFormCard,#creatorFormCard{margin-top:14px}
+</style>
 </head>
 <body>
 <section class="auth" id="auth">
@@ -121,7 +134,21 @@ td input{min-width:200px;font-family:ui-monospace,monospace;font-size:.78rem}td 
 
 <main id="appMain" hidden>
 <div class="user"><span id="who"></span><button class="btn g" id="bOut" style="padding:5px 12px">Sign out</button></div>
+<nav class="app-nav">
+  <a class="nav-link nav-active" id="navScanner" href="#">Scanner</a>
+  <a class="nav-link" id="navBrands" href="#">Brands &amp; Clients</a>
+  <a class="nav-link" id="navCreators" href="#">Creators</a>
+  <a class="nav-link nav-disabled" href="#" title="Coming in Phase 2">Smart Matching</a>
+  <a class="nav-link nav-disabled" href="#" title="Coming in Phase 3">Campaigns</a>
+  <a class="nav-link nav-disabled" href="#" title="Coming in Phase 4">Financials</a>
+  <a class="nav-link nav-disabled" href="#" title="Coming in Phase 5">Communication</a>
+  <a class="nav-link nav-disabled" href="#" title="Coming in Phase 5">AI Assistant</a>
+  <a class="nav-link nav-disabled" href="#" title="Coming in Phase 6">Analytics</a>
+</nav>
 <div class="brand"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="LG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0F766E"/></linearGradient></defs><rect width="80" height="80" rx="20" fill="url(#LG2)"/><circle cx="42" cy="42" r="20" fill="none" stroke="#fff" stroke-width="5"/><path d="M47 22 31 45h10l-4 17 19-26H46z" fill="#fff"/><path d="M8 30h13M4 42h15M10 54h11" stroke="#99F6E4" stroke-width="4" stroke-linecap="round"/></svg><h1>Yaqubu Radar</h1></div>
+
+<!-- ================= SCANNER VIEW ================= -->
+<section id="view-scanner" class="app-view view-active">
 <p class="sub">Scan a YouTube channel (up to 2000 videos) and collect the brands that sponsor it.</p>
 <div class="stats">
 <div class="card stat"><b id="sB">0</b><span>Total Brands</span></div>
@@ -216,10 +243,216 @@ td input{min-width:200px;font-family:ui-monospace,monospace;font-size:.78rem}td 
 </div>
 <div class="cards" id="cards"></div><div class="empty" id="empty">No brands yet. Paste a channel above and press SCAN.</div>
 <p class="legal">Emails are shown only when they are printed on the brand's own website, and the page is named under each one. Some sites hide their emails, so "not found" is possible. If a brand has no partnership or marketing address, the support address is shown instead. Uses YouTube API Services: <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">YouTube Terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google Privacy Policy</a>.</p>
+</section>
+
+<!-- ================= BRANDS & CLIENTS VIEW ================= -->
+<section id="view-brands" class="app-view" hidden>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+      <div>
+        <h2 style="margin:0 0 2px;font-size:1.05rem;letter-spacing:-.02em;font-weight:700;color:var(--tx)">Brands &amp; Clients</h2>
+        <p class="crm-sub" style="margin:0">Store brands, contacts, decision-makers, and communication history.</p>
+      </div>
+      <button class="btn" id="btnAddBrand" style="margin-left:auto">+ Add Brand</button>
+    </div>
+    <div class="crm-toolbar" style="margin-bottom:10px">
+      <div class="crm-filters">
+        <button class="filter active" id="bFAll">All</button>
+        <button class="filter" id="bFProspect">Prospect</button>
+        <button class="filter" id="bFClient">Client</button>
+      </div>
+      <input id="bSearch" type="text" placeholder="Search brand, domain, contact..." style="padding:7px 14px;border:1px solid var(--ln);background:transparent;color:var(--tx);border-radius:10px;font-size:.82rem">
+    </div>
+    <div class="crm-wrap">
+      <table class="crm-table">
+        <thead>
+          <tr>
+            <th style="width:44px"></th>
+            <th>Brand</th>
+            <th>Domain</th>
+            <th>Niche</th>
+            <th>Tier / Status</th>
+            <th style="width:130px">Contacts</th>
+            <th style="width:120px">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="brandBody"></tbody>
+      </table>
+    </div>
+    <div id="brandEmpty" class="crm-empty" style="display:none">
+      <div class="ic" aria-hidden="true">🏢</div>
+      <h3>No brands yet.</h3>
+      <p style="color:var(--mu);font-size:.86rem;margin:6px 0 0">Scan a channel to find brands, or add one manually.</p>
+    </div>
+  </div>
+
+  <!-- Brand detail / edit form -->
+  <div class="card" id="brandFormCard" hidden>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+      <h2 style="margin:0;font-size:1rem;color:var(--tx)" id="brandFormTitle">Add Brand</h2>
+      <button class="btn g" id="btnCancelBrand" style="padding:6px 14px">Cancel</button>
+    </div>
+    <form id="brandForm">
+      <input type="hidden" id="brandFormId">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Brand name *</label>
+          <input id="fBrandName" type="text" placeholder="e.g. Nike" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+        </div>
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Domain</label>
+          <input id="fBrandDomain" type="text" placeholder="e.g. nike.com" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+        </div>
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Niche</label>
+          <input id="fBrandNiche" type="text" placeholder="e.g. Apparel" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+        </div>
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Tier</label>
+          <select id="fBrandTier" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+            <option value="prospect">Prospect</option>
+            <option value="client">Client</option>
+          </select>
+        </div>
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Status</label>
+          <select id="fBrandStatus" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+            <option value="pending">Pending</option>
+            <option value="contacted">Contacted</option>
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+            <option value="lost">Lost</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Contacts &amp; decision-makers</label>
+        <div id="brandContactsList" style="border:1px solid var(--ln);background:var(--card2);border-radius:10px;padding:10px;max-height:200px;overflow-y:auto"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="fContactName" type="text" placeholder="Name" style="flex:1;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:8px 12px;font-size:.9rem">
+          <input id="fContactRole" type="text" placeholder="Role (e.g. Founder, CMO)" style="flex:1;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:8px 12px;font-size:.9rem">
+          <input id="fContactEmail" type="email" placeholder="Email" style="flex:1;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:8px 12px;font-size:.9rem">
+          <button class="btn g" id="btnAddContact" type="button" style="padding:8px 14px">+</button>
+        </div>
+        <p style="color:var(--mu);font-size:.76rem;margin:6px 0 0">Mark the decision-maker checkbox when editing a contact.</p>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Communication log</label>
+        <div id="brandCommLog" style="border:1px solid var(--ln);background:var(--card2);border-radius:10px;padding:10px;max-height:150px;overflow-y:auto"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="fCommNote" type="text" placeholder="Note (email sent, call, meeting...)" style="flex:1;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:8px 12px;font-size:.9rem">
+          <button class="btn g" id="btnAddComm" type="button" style="padding:8px 14px">+ Log</button>
+        </div>
+        <p style="color:var(--mu);font-size:.76rem;margin:6px 0 0">Email drafts are generated in Phase 5. This log is manual for now — no emails are sent automatically.</p>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn" id="btnSaveBrand" type="button">Save Brand</button>
+        <button class="btn g" id="btnDeleteBrand" type="button" style="color:var(--bad)">Delete</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ================= CREATORS VIEW ================= -->
+<section id="view-creators" class="app-view" hidden>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+      <div>
+        <h2 style="margin:0 0 2px;font-size:1.05rem;letter-spacing:-.02em;font-weight:700;color:var(--tx)">Creators</h2>
+        <p class="crm-sub" style="margin:0">Database of creators — niches, stats, rates, approved vs. prospect status.</p>
+      </div>
+      <button class="btn" id="btnAddCreator" style="margin-left:auto">+ Add Creator</button>
+    </div>
+    <div class="crm-toolbar" style="margin-bottom:10px">
+      <div class="crm-filters">
+        <button class="filter active" id="cFAll">All</button>
+        <button class="filter" id="cFProspect">Prospect</button>
+        <button class="filter" id="cFApproved">Approved</button>
+      </div>
+      <input id="cSearch" type="text" placeholder="Search name, handle, niche..." style="padding:7px 14px;border:1px solid var(--ln);background:transparent;color:var(--tx);border-radius:10px;font-size:.82rem">
+    </div>
+    <div class="crm-wrap">
+      <table class="crm-table">
+        <thead>
+          <tr>
+            <th style="width:44px"></th>
+            <th>Name</th>
+            <th>Handle</th>
+            <th>Platform</th>
+            <th>Niche</th>
+            <th>Subscribers</th>
+            <th>Rate</th>
+            <th style="width:120px">Status</th>
+            <th style="width:120px">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="creatorBody"></tbody>
+      </table>
+    </div>
+    <div id="creatorEmpty" class="crm-empty" style="display:none">
+      <div class="ic" aria-hidden="true">👤</div>
+      <h3>No creators yet.</h3>
+      <p style="color:var(--mu);font-size:.86rem;margin:6px 0 0">Save creators from search results or add one manually.</p>
+    </div>
+  </div>
+
+  <!-- Creator detail / edit form -->
+  <div class="card" id="creatorFormCard" hidden>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+      <h2 style="margin:0;font-size:1rem;color:var(--tx)" id="creatorFormTitle">Add Creator</h2>
+      <button class="btn g" id="btnCancelCreator" style="padding:6px 14px">Cancel</button>
+    </div>
+    <form id="creatorForm">
+      <input type="hidden" id="creatorFormId">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Name *</label>
+          <input id="fCreatorName" type="text" placeholder="e.g. Jane Doe" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+        </div>
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Handle</label>
+          <input id="fCreatorHandle" type="text" placeholder="e.g. @janedoe" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+        </div>
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Platform</label>
+          <select id="fCreatorPlatform" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+            <option value="youtube">YouTube</option>
+            <option value="instagram">Instagram</option>
+            <option value="tiktok">TikTok</option>
+          </select>
+        </div>
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Niche</label>
+          <input id="fCreatorNiche" type="text" placeholder="e.g. Beauty" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+        </div>
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Subscribers</label>
+          <input id="fCreatorSubs" type="number" placeholder="e.g. 50000" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+        </div>
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Rate ($)</label>
+          <input id="fCreatorRate" type="number" placeholder="e.g. 2500" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+        </div>
+        <div class="field">
+          <label style="display:block;font-size:.8rem;color:var(--mu);margin-bottom:6px;font-weight:600">Status</label>
+          <select id="fCreatorStatus" style="width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:10px 14px;font-size:1rem">
+            <option value="prospect">Prospect</option>
+            <option value="approved">Approved</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn" id="btnSaveCreator" type="button">Save Creator</button>
+        <button class="btn g" id="btnDeleteCreator" type="button" style="color:var(--bad)">Delete</button>
+      </div>
+    </form>
+  </div>
+</section>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 
 var CONTACT_API="https://radar-contacts.yakub99k.workers.dev/";
@@ -255,6 +488,372 @@ function provStatus(){
   if(t)t.textContent=has?"Using "+labelFor(p)+" with your own key.":"Using "+labelFor(p)+". Save your "+labelFor(p)+" key above before searching.";
   $("prov").value=p;
 }
+
+/* ================= FIRESTORE DATA LAYER (Phase 1) ================= */
+var db=null, firestoreReady=false, migrationDone=false;
+function initFirestore(){
+  try{ if(window.firebase && firebase.apps && firebase.apps.length){ db=firebase.firestore(); firestoreReady=true; } }catch(e){console.warn("Firestore unavailable:", e);}
+}
+function brandsPath(){ return db.collection("brands"); }
+function creatorsPath(){ return db.collection("creators"); }
+
+async function fsListBrands(){
+  if(!firestoreReady) return [];
+  var uid=firebase.auth().currentUser.uid;
+  var snap=await brandsPath().where("userId","==",uid).orderBy("updatedAt","desc").get();
+  return snap.docs.map(function(d){var x=d.data(); x.id=d.id; return x;});
+}
+async function fsGetBrand(id){
+  if(!firestoreReady) return null;
+  var doc=await brandsPath().doc(id).get();
+  if(!doc.exists) return null;
+  var x=doc.data();
+  if(x.userId!==firebase.auth().currentUser.uid) return null;
+  x.id=doc.id; return x;
+}
+async function fsCreateBrand(data){
+  if(!firestoreReady) return null;
+  var uid=firebase.auth().currentUser.uid, now=new Date().toISOString();
+  var doc={userId:uid, brandName:String(data.brandName||"").trim(), domain:String(data.domain||"").trim().toLowerCase(), niche:String(data.niche||"").trim(), tier:String(data.tier||"prospect").trim(), status:String(data.status||"pending").trim(), contacts:Array.isArray(data.contacts)?data.contacts:[], communicationLog:Array.isArray(data.communicationLog)?data.communicationLog:[], createdAt:now, updatedAt:now};
+  if(!doc.brandName) throw new Error("Brand name is required.");
+  var ref=await brandsPath().add(doc);
+  var created=await ref.get();
+  var x=created.data(); x.id=created.id; return x;
+}
+async function fsUpdateBrand(id,data){
+  if(!firestoreReady) return null;
+  var ref=brandsPath().doc(id);
+  var doc=await ref.get();
+  if(!doc.exists || doc.data().userId!==firebase.auth().currentUser.uid) return null;
+  var update={updatedAt:new Date().toISOString()};
+  ["brandName","domain","niche","tier","status","contacts","communicationLog"].forEach(function(k){ if(k in data) update[k]=data[k]; });
+  if(update.domain) update.domain=String(update.domain).trim().toLowerCase();
+  await ref.update(update);
+  var x=(await ref.get()).data(); x.id=id; return x;
+}
+async function fsDeleteBrand(id){
+  if(!firestoreReady) return false;
+  var ref=brandsPath().doc(id);
+  var doc=await ref.get();
+  if(!doc.exists || doc.data().userId!==firebase.auth().currentUser.uid) return false;
+  await ref.delete(); return true;
+}
+
+async function fsListCreators(){
+  if(!firestoreReady) return [];
+  var uid=firebase.auth().currentUser.uid;
+  var snap=await creatorsPath().where("userId","==",uid).orderBy("updatedAt","desc").get();
+  return snap.docs.map(function(d){var x=d.data(); x.id=d.id; return x;});
+}
+async function fsGetCreator(id){
+  if(!firestoreReady) return null;
+  var doc=await creatorsPath().doc(id).get();
+  if(!doc.exists) return null;
+  var x=doc.data();
+  if(x.userId!==firebase.auth().currentUser.uid) return null;
+  x.id=doc.id; return x;
+}
+async function fsCreateCreator(data){
+  if(!firestoreReady) return null;
+  var uid=firebase.auth().currentUser.uid, now=new Date().toISOString();
+  var doc={userId:uid, name:String(data.name||"").trim(), handle:String(data.handle||"").trim(), platform:String(data.platform||"youtube").trim(), niche:String(data.niche||"").trim(), subscriberCount:Number(data.subscriberCount||0), rate:Number(data.rate||0), status:String(data.status||"prospect").trim(), lastScannedAt:data.lastScannedAt||null, createdAt:now, updatedAt:now};
+  if(!doc.name) throw new Error("Creator name is required.");
+  var ref=await creatorsPath().add(doc);
+  var created=await ref.get();
+  var x=created.data(); x.id=created.id; return x;
+}
+async function fsUpdateCreator(id,data){
+  if(!firestoreReady) return null;
+  var ref=creatorsPath().doc(id);
+  var doc=await ref.get();
+  if(!doc.exists || doc.data().userId!==firebase.auth().currentUser.uid) return null;
+  var update={updatedAt:new Date().toISOString()};
+  ["name","handle","platform","niche","subscriberCount","rate","status","lastScannedAt"].forEach(function(k){ if(k in data) update[k]=data[k]; });
+  await ref.update(update);
+  var x=(await ref.get()).data(); x.id=id; return x;
+}
+async function fsDeleteCreator(id){
+  if(!firestoreReady) return false;
+  var ref=creatorsPath().doc(id);
+  var doc=await ref.get();
+  if(!doc.exists || doc.data().userId!==firebase.auth().currentUser.uid) return false;
+  await ref.delete(); return true;
+}
+
+async function migrateLocalToFirestore(){
+  if(migrationDone || !firestoreReady) return;
+  migrationDone=true;
+  try{
+    var uid=firebase.auth().currentUser.uid;
+    var existing=await fsListBrands();
+    if(existing.length>0) return;
+    var rows=S.rows||[];
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i], contacts=[];
+      if(r.email) contacts.push({name:r.cname||"", role:"Partnerships", email:r.email, decisionMaker:true});
+      if(r.auto && r.auto.email && r.auto.email!==r.email) contacts.push({name:r.auto.contact_name||"", role:r.auto.title||"Contact", email:r.auto.email, decisionMaker:false});
+      await fsCreateBrand({brandName:r.brand||"Unknown", domain:r.domain||"", niche:"", tier:"prospect", status:r.status==="verified"?"contacted":"pending", contacts:contacts, communicationLog:[]});
+    }
+  }catch(e){ console.warn("Migration skipped:", e); }
+}
+
+function switchView(name){
+  document.querySelectorAll(".app-view").forEach(function(el){ el.classList.remove("view-active"); el.hidden=true; });
+  document.querySelectorAll(".nav-link").forEach(function(el){ el.classList.remove("nav-active"); });
+  var v=$("view-"+name);
+  if(v){ v.classList.add("view-active"); v.hidden=false; }
+  var n=$("nav"+name.charAt(0).toUpperCase()+name.slice(1));
+  if(n) n.classList.add("nav-active");
+}
+
+/* ================= BRANDS UI ================= */
+var brands=[], editingBrandId=null, brandContacts=[];
+function drawBrands(){
+  var body=$("brandBody"), empty=$("brandEmpty");
+  var f=$("bSearch").value.trim().toLowerCase();
+  var tierFilter=document.querySelector("#view-brands .filter.active").textContent.trim().toLowerCase();
+  var list=brands.filter(function(b){
+    var match=!f || b.brandName.toLowerCase().includes(f) || (b.domain||"").includes(f) || (b.niche||"").toLowerCase().includes(f);
+    var tierMatch=tierFilter==="all" || String(b.tier||"").toLowerCase()===tierFilter || String(b.status||"").toLowerCase()===tierFilter;
+    return match && tierMatch;
+  });
+  body.innerHTML="";
+  if(empty) empty.style.display=list.length?"none":"block";
+  list.forEach(function(b){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><input type="checkbox" class="brand-checkbox" data-id="'+esc(b.id)+'"></td>'+
+      '<td><div class="crm-brand">'+esc(b.brandName||"Unknown")+'</div></td>'+
+      '<td><div class="crm-email">'+esc(b.domain||"—")+'</div></td>'+
+      '<td><div class="crm-role">'+esc(b.niche||"—")+'</div></td>'+
+      '<td><span class="badge '+String(b.tier||"prospect")+'">'+esc(String(b.tier||"prospect"))+' / '+esc(String(b.status||"pending"))+'</span></td>'+
+      '<td>'+((b.contacts||[]).length)+' contact'+((b.contacts||[]).length!==1?'s':'')+'</td>'+
+      '<td><button class="btn g brand-edit" data-id="'+esc(b.id)+'" style="padding:6px 10px">Edit</button></td>';
+    body.appendChild(tr);
+  });
+  body.querySelectorAll(".brand-edit").forEach(function(el){ el.onclick=function(){ openBrandForm(el.getAttribute("data-id")); }; });
+}
+function openBrandForm(id){
+  editingBrandId=id||null;
+  var card=$("brandFormCard"), title=$("brandFormTitle");
+  if(!id){
+    title.textContent="Add Brand";
+    $("brandForm").reset();
+    $("brandFormId").value="";
+    brandContacts=[];
+    $("btnDeleteBrand").hidden=true;
+    drawBrandContacts();
+    card.hidden=false;
+    return;
+  }
+  var b=brands.find(function(x){ return x.id===id; });
+  if(!b) return;
+  title.textContent="Edit "+esc(b.brandName||"Brand");
+  $("brandFormId").value=b.id;
+  $("fBrandName").value=b.brandName||"";
+  $("fBrandDomain").value=b.domain||"";
+  $("fBrandNiche").value=b.niche||"";
+  $("fBrandTier").value=b.tier||"prospect";
+  $("fBrandStatus").value=b.status||"pending";
+  brandContacts=Array.isArray(b.contacts)?b.contacts.slice():[];
+  drawBrandContacts();
+  drawBrandCommLog(b);
+  $("btnDeleteBrand").hidden=false;
+  card.hidden=false;
+}
+function drawBrandContacts(){
+  var list=$("brandContactsList");
+  list.innerHTML="";
+  brandContacts.forEach(function(c,i){
+    var div=document.createElement("div");
+    div.style.cssText="display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln)";
+    div.innerHTML='<input type="checkbox" class="dm-chk" data-i="'+i+'" '+(c.decisionMaker?"checked":"")+' style="margin:0">'+
+      '<span style="flex:1;font-size:.86rem;color:var(--tx)">'+esc(c.name||"—")+'</span>'+
+      '<span style="font-size:.82rem;color:var(--mu)">'+esc(c.role||"—")+'</span>'+
+      '<span style="font-size:.82rem;color:var(--mu)">'+esc(c.email||"—")+'</span>'+
+      '<button class="btn g" style="padding:4px 8px;font-size:.8rem" onclick="removeBrandContact('+i+')">×</button>';
+    list.appendChild(div);
+  });
+  list.querySelectorAll(".dm-chk").forEach(function(el){ el.onchange=function(){ brandContacts[el.getAttribute("data-i")].decisionMaker=el.checked; }; });
+}
+window.removeBrandContact=function(i){ brandContacts.splice(i,1); drawBrandContacts(); };
+function drawBrandCommLog(b){
+  var list=$("brandCommLog");
+  list.innerHTML="";
+  var log=Array.isArray(b.communicationLog)?b.communicationLog:[];log.forEach(function(e){
+    var div=document.createElement("div");
+    div.style.cssText="padding:6px 0;border-bottom:1px solid var(--ln);font-size:.86rem";
+    div.textContent=(e.date||"")+" — "+esc(e.note||"");
+    list.appendChild(div);
+  });
+}
+$("btnAddBrand").onclick=function(){ openBrandForm(null); };
+$("btnCancelBrand").onclick=function(){ $("brandFormCard").hidden=true; editingBrandId=null; };
+$("btnDeleteBrand").onclick=async function(){
+  if(!editingBrandId) return;
+  if(!confirm("Delete this brand and its contacts?")) return;
+  var ok=firestoreReady?await fsDeleteBrand(editingBrandId):false;
+  if(ok || !firestoreReady){
+    brands=brands.filter(function(b){ return b.id!==editingBrandId; });
+    if(!firestoreReady) saveLocal();
+    drawBrands();
+    $("brandFormCard").hidden=true; editingBrandId=null;
+  } else { msg("Delete failed."); }
+};
+$("btnAddContact").onclick=function(){
+  var name=$("fContactName").value.trim(), role=$("fContactRole").value.trim(), email=$("fContactEmail").value.trim();
+  if(!name && !email) return;
+  brandContacts.push({name:name, role:role, email:email, decisionMaker:false});
+  $("fContactName").value=""; $("fContactRole").value=""; $("fContactEmail").value="";
+  drawBrandContacts();
+};
+$("btnAddComm").onclick=function(){
+  var note=$("fCommNote").value.trim();
+  if(!note) return;
+  var entry={date:new Date().toISOString().slice(0,10), note:note};
+  var b=editingBrandId?brands.find(function(x){ return x.id===editingBrandId; }):null;
+  if(b){
+    if(!Array.isArray(b.communicationLog)) b.communicationLog=[];
+    b.communicationLog.push(entry);
+    drawBrandCommLog(b);
+    if(firestoreReady) fsUpdateBrand(b.id,{communicationLog:b.communicationLog});
+    else saveLocal();
+  }
+  $("fCommNote").value="";
+};
+$("btnSaveBrand").onclick=async function(){
+  var name=$("fBrandName").value.trim();
+  if(!name){ msg("Brand name is required."); return; }
+  var payload={brandName:name, domain:$("fBrandDomain").value.trim(), niche:$("fBrandNiche").value.trim(), tier:$("fBrandTier").value, status:$("fBrandStatus").value, contacts:brandContacts.slice(), communicationLog: editingBrandId?(brands.find(function(b){ return b.id===editingBrandId; })||{}).communicationLog||[]:[]};
+  var saved;
+  if(firestoreReady){
+    saved=editingBrandId?await fsUpdateBrand(editingBrandId,payload):await fsCreateBrand(payload);
+  } else {
+    if(editingBrandId){
+      var b=brands.find(function(x){ return x.id===editingBrandId; });
+      if(b) Object.assign(b,payload,{updatedAt:new Date().toISOString()});
+    } else {
+      var nb=Object.assign({},payload,{id:"local-"+Date.now(), createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()});
+      brands.push(nb);
+    }
+    saveLocal();
+    saved=brands.find(function(x){ return x.id===(editingBrandId||nb&&nb.id); })||payload;
+  }
+  if(saved){
+    $("brandFormCard").hidden=true; editingBrandId=null;
+    if(firestoreReady) brands=await fsListBrands();
+    drawBrands();
+  } else { msg("Save failed."); }
+};
+["bFAll","bFProspect","bFClient"].forEach(function(id){
+  $(id).onclick=function(){
+    document.querySelectorAll("#view-brands .filter").forEach(function(el){ el.classList.toggle("active", el.id===id); });
+    drawBrands();
+  };
+});
+$("bSearch").oninput=drawBrands;
+
+/* ================= CREATORS UI ================= */
+var creators=[], editingCreatorId=null;
+function drawCreators(){
+  var body=$("creatorBody"), empty=$("creatorEmpty");
+  var f=$("cSearch").value.trim().toLowerCase();
+  var statusFilter=document.querySelector("#view-creators .filter.active").textContent.trim().toLowerCase();
+  var list=creators.filter(function(c){
+    var match=!f || c.name.toLowerCase().includes(f) || (c.handle||"").toLowerCase().includes(f) || (c.niche||"").toLowerCase().includes(f);
+    var statusMatch=statusFilter==="all" || String(c.status||"").toLowerCase()===statusFilter;
+    return match && statusMatch;
+  });
+  body.innerHTML="";
+  if(empty) empty.style.display=list.length?"none":"block";
+  list.forEach(function(c){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><input type="checkbox" class="creator-checkbox" data-id="'+esc(c.id)+'"></td>'+
+      '<td><div class="crm-brand">'+esc(c.name||"Unknown")+'</div></td>'+
+      '<td><div class="crm-email">'+esc(c.handle||"—")+'</div></td>'+
+      '<td><div class="crm-role">'+esc(c.platform||"youtube")+'</div></td>'+
+      '<td><div class="crm-email">'+esc(c.niche||"—")+'</div></td>'+
+      '<td>'+(c.subscriberCount?String(c.subscriberCount).replace(/\B(?=(\d{3})+(?!\d))/g,","):"—")+'</td>'+
+      '<td>'+(c.rate?"$"+Number(c.rate).toLocaleString():"—")+'</td>'+
+      '<td><span class="badge '+String(c.status||"prospect")+'">'+esc(String(c.status||"prospect"))+'</span></td>'+
+      '<td><button class="btn g creator-edit" data-id="'+esc(c.id)+'" style="padding:6px 10px">Edit</button></td>';
+    body.appendChild(tr);
+  });
+  body.querySelectorAll(".creator-edit").forEach(function(el){ el.onclick=function(){ openCreatorForm(el.getAttribute("data-id")); }; });
+}
+function openCreatorForm(id){
+  editingCreatorId=id||null;
+  var card=$("creatorFormCard"), title=$("creatorFormTitle");
+  if(!id){
+    title.textContent="Add Creator";
+    $("creatorForm").reset();
+    $("creatorFormId").value="";
+    $("btnDeleteCreator").hidden=true;
+    card.hidden=false;
+    return;
+  }
+  var c=creators.find(function(x){ return x.id===id; });
+  if(!c) return;
+  title.textContent="Edit "+esc(c.name||"Creator");
+  $("creatorFormId").value=c.id;
+  $("fCreatorName").value=c.name||"";
+  $("fCreatorHandle").value=c.handle||"";
+  $("fCreatorPlatform").value=c.platform||"youtube";
+  $("fCreatorNiche").value=c.niche||"";
+  $("fCreatorSubs").value=c.subscriberCount||"";
+  $("fCreatorRate").value=c.rate||"";
+  $("fCreatorStatus").value=c.status||"prospect";
+  $("btnDeleteCreator").hidden=false;
+  card.hidden=false;
+}
+$("btnAddCreator").onclick=function(){ openCreatorForm(null); };
+$("btnCancelCreator").onclick=function(){ $("creatorFormCard").hidden=true; editingCreatorId=null; };
+$("btnDeleteCreator").onclick=async function(){
+  if(!editingCreatorId) return;
+  if(!confirm("Delete this creator?")) return;
+  var ok=firestoreReady?await fsDeleteCreator(editingCreatorId):false;
+  if(ok || !firestoreReady){
+    creators=creators.filter(function(c){ return c.id!==editingCreatorId; });
+    if(!firestoreReady) saveLocal();
+    drawCreators();
+    $("creatorFormCard").hidden=true; editingCreatorId=null;
+  } else { msg("Delete failed."); }
+};
+$("btnSaveCreator").onclick=async function(){
+  var name=$("fCreatorName").value.trim();
+  if(!name){ msg("Creator name is required."); return; }
+  var payload={name:name, handle:$("fCreatorHandle").value.trim(), platform:$("fCreatorPlatform").value, niche:$("fCreatorNiche").value.trim(), subscriberCount:Number($("fCreatorSubs").value||0), rate:Number($("fCreatorRate").value||0), status:$("fCreatorStatus").value};
+  var saved;
+  if(firestoreReady){
+    saved=editingCreatorId?await fsUpdateCreator(editingCreatorId,payload):await fsCreateCreator(payload);
+  } else {
+    if(editingCreatorId){
+      var c=creators.find(function(x){ return x.id===editingCreatorId; });
+      if(c) Object.assign(c,payload,{updatedAt:new Date().toISOString()});
+    } else {
+      var nc=Object.assign({},payload,{id:"local-"+Date.now(), createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()});
+      creators.push(nc);
+    }
+    saveLocal();
+    saved=creators.find(function(x){ return x.id===(editingCreatorId||nc&&nc.id); })||payload;
+  }
+  if(saved){
+    $("creatorFormCard").hidden=true; editingCreatorId=null;
+    if(firestoreReady) creators=await fsListCreators();
+    drawCreators();
+  } else { msg("Save failed."); }
+};
+["cFAll","cFProspect","cFApproved"].forEach(function(id){
+  $(id).onclick=function(){
+    document.querySelectorAll("#view-creators .filter").forEach(function(el){ el.classList.toggle("active", el.id===id); });
+    drawCreators();
+  };
+});
+$("cSearch").oninput=drawCreators;
+
+/* Nav click handlers */
+$("navScanner").onclick=function(e){ e.preventDefault(); switchView("scanner"); draw(); };
+$("navBrands").onclick=async function(e){ e.preventDefault(); switchView("brands"); if(firestoreReady){ brands=await fsListBrands(); await migrateLocalToFirestore(); } else { brands=S.rows||[]; } drawBrands(); };
+$("navCreators").onclick=async function(e){ e.preventDefault(); switchView("creators"); if(firestoreReady){ creators=await fsListCreators(); } else { creators=[]; } drawCreators(); };
 $("hukSave").onclick=function(){try{var v=$("huk").value.trim();if(v)localStorage.setItem("yqr:hunterkey",v);else localStorage.removeItem("yqr:hunterkey")}catch(e){}$("huk").value="";hukStatus();provStatus()};
 $("prSave").onclick=function(){try{var v=$("prk").value.trim();if(v)localStorage.setItem("yqr:prospeokey",v);else localStorage.removeItem("yqr:prospeokey")}catch(e){}$("prk").value="";prStatus();provStatus()};
 $("prov").onchange=function(){try{localStorage.setItem("yqr:provider",$("prov").value==="prospeo"?"prospeo":"hunter")}catch(e){}provStatus()};
@@ -502,11 +1101,12 @@ function lock(){$("auth").hidden=false;$("appMain").hidden=true}
 function authInit(){
   if(!firebaseConfig.apiKey||!window.firebase){lock();$("aform").hidden=true;amsg("Accounts are not set up yet. The owner must add the Firebase settings to this file.");return}
   firebase.initializeApp(firebaseConfig);var auth=firebase.auth();
+  initFirestore();
   auth.onAuthStateChanged(function(u){
     if(!u){KEY="yqr:v1";S={rows:[],known:""};$("aform").hidden=false;$("verify").hidden=true;lock();return}
     amsg("");
     if(!u.emailVerified){$("aform").hidden=true;$("verify").hidden=false;$("vmail").textContent=u.email;lock();return}
-    KEY="yqr:v2:"+u.uid;S={rows:[],known:""};load();$("who").textContent=u.email;$("auth").hidden=true;$("appMain").hidden=false;draw()
+    KEY="yqr:v2:"+u.uid;S={rows:[],known:""};loadLocal();$("who").textContent=u.email;$("auth").hidden=true;$("appMain").hidden=false;draw();
   });
   $("bIn").onclick=function(){amsg("Signing in...");auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(function(e){amsg(nice(e))})};
   $("bUp").onclick=function(){amsg("Creating your account...");auth.createUserWithEmailAndPassword($("em").value.trim(),$("pw").value).then(function(c){return c.user.sendEmailVerification()}).catch(function(e){amsg(nice(e))})};
