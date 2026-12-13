@@ -496,6 +496,12 @@ function initFirestore(){
 }
 function brandsPath(){ return db.collection("brands"); }
 function creatorsPath(){ return db.collection("creators"); }
+/* localStorage fallback for brands/creators when Firestore is not configured */
+var LS_BRANDS="yqr:brands", LS_CREATORS="yqr:creators";
+function loadLocalBrands(){ try{ var t=localStorage.getItem(LS_BRANDS); if(t) brands=JSON.parse(t) } catch(e){} }
+function saveLocalBrands(){ try{ localStorage.setItem(LS_BRANDS, JSON.stringify(brands)) } catch(e){} }
+function loadLocalCreators(){ try{ var t=localStorage.getItem(LS_CREATORS); if(t) creators=JSON.parse(t) } catch(e){} }
+function saveLocalCreators(){ try{ localStorage.setItem(LS_CREATORS, JSON.stringify(creators)) } catch(e){} }
 
 async function fsListBrands(){
   if(!firestoreReady) return [];
@@ -694,7 +700,7 @@ $("btnDeleteBrand").onclick=async function(){
   var ok=firestoreReady?await fsDeleteBrand(editingBrandId):false;
   if(ok || !firestoreReady){
     brands=brands.filter(function(b){ return b.id!==editingBrandId; });
-    if(!firestoreReady) saveLocal();
+    if(!firestoreReady) saveLocalBrands();
     drawBrands();
     $("brandFormCard").hidden=true; editingBrandId=null;
   } else { msg("Delete failed."); }
@@ -716,7 +722,7 @@ $("btnAddComm").onclick=function(){
     b.communicationLog.push(entry);
     drawBrandCommLog(b);
     if(firestoreReady) fsUpdateBrand(b.id,{communicationLog:b.communicationLog});
-    else saveLocal();
+    else saveLocalBrands();
   }
   $("fCommNote").value="";
 };
@@ -735,7 +741,7 @@ $("btnSaveBrand").onclick=async function(){
       var nb=Object.assign({},payload,{id:"local-"+Date.now(), createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()});
       brands.push(nb);
     }
-    saveLocal();
+    saveLocalBrands();
     saved=brands.find(function(x){ return x.id===(editingBrandId||nb&&nb.id); })||payload;
   }
   if(saved){
@@ -813,7 +819,7 @@ $("btnDeleteCreator").onclick=async function(){
   var ok=firestoreReady?await fsDeleteCreator(editingCreatorId):false;
   if(ok || !firestoreReady){
     creators=creators.filter(function(c){ return c.id!==editingCreatorId; });
-    if(!firestoreReady) saveLocal();
+    if(!firestoreReady) saveLocalCreators();
     drawCreators();
     $("creatorFormCard").hidden=true; editingCreatorId=null;
   } else { msg("Delete failed."); }
@@ -833,7 +839,7 @@ $("btnSaveCreator").onclick=async function(){
       var nc=Object.assign({},payload,{id:"local-"+Date.now(), createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()});
       creators.push(nc);
     }
-    saveLocal();
+    saveLocalCreators();
     saved=creators.find(function(x){ return x.id===(editingCreatorId||nc&&nc.id); })||payload;
   }
   if(saved){
@@ -1106,7 +1112,7 @@ function authInit(){
     if(!u){KEY="yqr:v1";S={rows:[],known:""};$("aform").hidden=false;$("verify").hidden=true;lock();return}
     amsg("");
     if(!u.emailVerified){$("aform").hidden=true;$("verify").hidden=false;$("vmail").textContent=u.email;lock();return}
-    KEY="yqr:v2:"+u.uid;S={rows:[],known:""};loadLocal();$("who").textContent=u.email;$("auth").hidden=true;$("appMain").hidden=false;draw();
+    KEY="yqr:v2:"+u.uid;S={rows:[],known:""};load();$("who").textContent=u.email;$("auth").hidden=true;$("appMain").hidden=false;draw();
   });
   $("bIn").onclick=function(){amsg("Signing in...");auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(function(e){amsg(nice(e))})};
   $("bUp").onclick=function(){amsg("Creating your account...");auth.createUserWithEmailAndPassword($("em").value.trim(),$("pw").value).then(function(c){return c.user.sendEmailVerification()}).catch(function(e){amsg(nice(e))})};
